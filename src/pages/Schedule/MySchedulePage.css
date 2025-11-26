@@ -1,0 +1,35 @@
+.my-schedule-page {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  
+  .my-schedule-page h2 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+  
+  .schedule-table {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    overflow-x: auto;
+    margin-bottom: 20px;
+  }
+  
+  .export-btn {
+    padding: 12px 30px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+  }
+  
+  .export-btn:hover {
+    background: #5568d3;
+  }
+  
