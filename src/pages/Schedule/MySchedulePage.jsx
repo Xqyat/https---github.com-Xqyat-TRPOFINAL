@@ -5,9 +5,16 @@ import './MySchedulePage.css';
 export function MySchedulePage({ exams, user }) {
   const [searchQuery, setSearchQuery] = useState('');
 
+  // ВАЖНО: фильтр по массиву groups
   const userExams = exams
-    .filter(exam => exam.group === user.group)
-    .filter(exam => exam.subject.toLowerCase().includes(searchQuery.toLowerCase()))
+    .filter(exam =>
+      Array.isArray(exam.groups)
+        ? exam.groups.includes(user.group)
+        : exam.group === user.group
+    )
+    .filter(exam =>
+      exam.subject.toLowerCase().includes(searchQuery.toLowerCase())
+    )
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   const exportToExcel = () => {
@@ -18,8 +25,8 @@ export function MySchedulePage({ exams, user }) {
         exam.subject,
         `${new Date(exam.date).toLocaleDateString('ru-RU')} ${exam.time}`,
         exam.auditorium,
-        exam.professor
-      ])
+        exam.professor,
+      ]),
     ];
 
     const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
@@ -31,7 +38,7 @@ export function MySchedulePage({ exams, user }) {
   return (
     <div className="my-schedule-page">
       <h2>Моё расписание</h2>
-      
+
       <div className="search-filter">
         <button className="filter-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -73,11 +80,18 @@ export function MySchedulePage({ exams, user }) {
               <tr key={exam.id}>
                 <td>{index + 1}</td>
                 <td>{exam.subject}</td>
-                <td>{new Date(exam.date).toLocaleDateString('ru-RU')} {exam.time}</td>
+                <td>
+                  {new Date(exam.date).toLocaleDateString('ru-RU')} {exam.time}
+                </td>
                 <td>{exam.auditorium}</td>
                 <td>{exam.professor}</td>
               </tr>
             ))}
+            {userExams.length === 0 && (
+              <tr>
+                <td colSpan={5}>Экзаменов не найдено</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

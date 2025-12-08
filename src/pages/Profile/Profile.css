@@ -53,6 +53,14 @@
   .profile-container button:hover {
     background: #5568d3;
   }
+
+  select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+  }
   
   .success-message {
     color: #27ae60;

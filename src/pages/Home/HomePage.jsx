@@ -4,52 +4,129 @@ import './HomePage.css';
 export function HomePage({ exams, user }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterSubject, setFilterSubject] = useState('');
+  const [filterDate, setFilterDate] = useState('');
+  const [filterAuditorium, setFilterAuditorium] = useState('');
+  const [filterProfessor, setFilterProfessor] = useState('');
 
-  const userExams = exams.filter(exam => exam.group === user.group);
+  // ВАЖНО: фильтруем по groups (массив групп у экзамена)
+  const userExams = exams.filter((exam) =>
+    Array.isArray(exam.groups)
+      ? exam.groups.includes(user.group)
+      : exam.group === user.group
+  );
+
   const now = new Date();
-  
+
+  const subjects = [...new Set(userExams.map((exam) => exam.subject))];
+  const auditoriums = [...new Set(userExams.map((exam) => exam.auditorium))];
+  const professors = [...new Set(userExams.map((exam) => exam.professor))];
+  const dates = [...new Set(userExams.map((exam) => exam.date))];
+
   const upcomingExams = userExams
-    .filter(exam => new Date(exam.date) >= now)
+    .filter((exam) => new Date(exam.date) >= now)
     .sort((a, b) => new Date(a.date) - new Date(b.date))
     .slice(0, 3);
 
   const allUpcomingExams = userExams
-    .filter(exam => new Date(exam.date) >= now)
-    .filter(exam => {
-      const matchesSearch = exam.subject.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesFilter = filterSubject === '' || exam.subject === filterSubject;
-      return matchesSearch && matchesFilter;
+    .filter((exam) => new Date(exam.date) >= now)
+    .filter((exam) => {
+      const matchesSubject =
+        !filterSubject || exam.subject === filterSubject;
+      const matchesDate = !filterDate || exam.date === filterDate;
+      const matchesAuditorium =
+        !filterAuditorium || exam.auditorium === filterAuditorium;
+      const matchesProfessor =
+        !filterProfessor || exam.professor === filterProfessor;
+      const matchesSearch = exam.subject
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+
+      return (
+        matchesSubject &&
+        matchesDate &&
+        matchesAuditorium &&
+        matchesProfessor &&
+        matchesSearch
+      );
     })
     .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-  const subjects = [...new Set(userExams.map(exam => exam.subject))];
 
   return (
     <div className="home-page">
       <h2>Ближайшие экзамены</h2>
       <div className="upcoming-exams">
-        {upcomingExams.map(exam => (
+        {upcomingExams.map((exam) => (
           <div key={exam.id} className="exam-card">
             <h3>{exam.subject}</h3>
-            <p>{new Date(exam.date).toLocaleDateString('ru-RU')} в {exam.time}</p>
+            <p>
+              {new Date(exam.date).toLocaleDateString('ru-RU')} в {exam.time}
+            </p>
           </div>
         ))}
       </div>
 
       <h2>Список экзаменов</h2>
       <div className="search-filter">
-        <button className="filter-btn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <line x1="4" y1="21" x2="4" y2="14"></line>
-            <line x1="4" y1="10" x2="4" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12" y2="3"></line>
-            <line x1="20" y1="21" x2="20" y2="16"></line>
-            <line x1="20" y1="12" x2="20" y2="3"></line>
-          </svg>
-        </button>
+        <select
+          value={filterSubject}
+          onChange={(e) => setFilterSubject(e.target.value)}
+          className="filter-select"
+        >
+          <option value="">Все предметы</option>
+          {subjects.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={filterDate}
+          onChange={(e) => setFilterDate(e.target.value)}
+          className="filter-select"
+        >
+          <option value="">Любая дата</option>
+          {dates.map((d) => (
+            <option key={d} value={d}>
+              {new Date(d).toLocaleDateString('ru-RU')}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={filterAuditorium}
+          onChange={(e) => setFilterAuditorium(e.target.value)}
+          className="filter-select"
+        >
+          <option value="">Любая аудитория</option>
+          {auditoriums.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={filterProfessor}
+          onChange={(e) => setFilterProfessor(e.target.value)}
+          className="filter-select"
+        >
+          <option value="">Любой преподаватель</option>
+          {professors.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+
         <div className="search-box">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+          >
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.35-4.35"></path>
           </svg>
@@ -60,16 +137,6 @@ export function HomePage({ exams, user }) {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <select 
-          value={filterSubject} 
-          onChange={(e) => setFilterSubject(e.target.value)}
-          className="filter-select"
-        >
-          <option value="">Все предметы</option>
-          {subjects.map(subject => (
-            <option key={subject} value={subject}>{subject}</option>
-          ))}
-        </select>
       </div>
 
       <div className="exams-list">
@@ -88,11 +155,19 @@ export function HomePage({ exams, user }) {
               <tr key={exam.id}>
                 <td>{index + 1}</td>
                 <td>{exam.subject}</td>
-                <td>{new Date(exam.date).toLocaleDateString('ru-RU')} {exam.time}</td>
+                <td>
+                  {new Date(exam.date).toLocaleDateString('ru-RU')}{' '}
+                  {exam.time}
+                </td>
                 <td>{exam.auditorium}</td>
                 <td>{exam.professor}</td>
               </tr>
             ))}
+            {allUpcomingExams.length === 0 && (
+              <tr>
+                <td colSpan={5}>Экзаменов не найдено</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

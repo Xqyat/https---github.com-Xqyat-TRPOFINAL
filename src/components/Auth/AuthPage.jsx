@@ -9,7 +9,7 @@ export function AuthPage({ onLogin }) {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'student' // default: student
+    role: 'student', // student | teacher | admin
   });
   const [error, setError] = useState('');
 
@@ -19,7 +19,9 @@ export function AuthPage({ onLogin }) {
 
     if (isLogin) {
       const users = storage.getUsers();
-      const user = users.find(u => u.login === formData.login && u.password === formData.password);
+      const user = users.find(
+        (u) => u.login === formData.login && u.password === formData.password
+      );
       if (user) {
         storage.setUser(user);
         onLogin(user);
@@ -31,12 +33,13 @@ export function AuthPage({ onLogin }) {
         setError('Пароли не совпадают');
         return;
       }
+
       const users = storage.getUsers();
-      if (users.find(u => u.login === formData.login)) {
+      if (users.find((u) => u.login === formData.login)) {
         setError('Пользователь с таким логином уже существует');
         return;
       }
-      // Добавляем роль!
+
       const newUser = {
         login: formData.login,
         email: formData.email,
@@ -44,7 +47,7 @@ export function AuthPage({ onLogin }) {
         fio: '',
         group: '',
         course: '',
-        role: formData.role
+        role: formData.role,
       };
 
       storage.addUser(newUser);
@@ -62,7 +65,9 @@ export function AuthPage({ onLogin }) {
             type="text"
             placeholder="Логин"
             value={formData.login}
-            onChange={(e) => setFormData({...formData, login: e.target.value})}
+            onChange={(e) =>
+              setFormData({ ...formData, login: e.target.value })
+            }
             required
           />
           {!isLogin && (
@@ -70,7 +75,9 @@ export function AuthPage({ onLogin }) {
               type="email"
               placeholder="Email"
               value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
               required
             />
           )}
@@ -78,7 +85,9 @@ export function AuthPage({ onLogin }) {
             type="password"
             placeholder="Пароль"
             value={formData.password}
-            onChange={(e) => setFormData({...formData, password: e.target.value})}
+            onChange={(e) =>
+              setFormData({ ...formData, password: e.target.value })
+            }
             required
           />
           {!isLogin && (
@@ -86,16 +95,19 @@ export function AuthPage({ onLogin }) {
               type="password"
               placeholder="Подтвердите пароль"
               value={formData.confirmPassword}
-              onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, confirmPassword: e.target.value })
+              }
               required
             />
           )}
-          {/* Добавляем выбор роли */}
           {!isLogin && (
             <select
               value={formData.role}
-              onChange={e => setFormData({ ...formData, role: e.target.value })}
-              style={{ width: '100%', marginBottom: 15, padding: '12px', }}
+              onChange={(e) =>
+                setFormData({ ...formData, role: e.target.value })
+              }
+              style={{ width: '100%', marginBottom: 15, padding: '12px' }}
             >
               <option value="student">Студент</option>
               <option value="teacher">Учитель</option>
@@ -103,7 +115,9 @@ export function AuthPage({ onLogin }) {
             </select>
           )}
           {error && <div className="error">{error}</div>}
-          <button type="submit">{isLogin ? 'Войти' : 'Зарегистрироваться'}</button>
+          <button type="submit">
+            {isLogin ? 'Войти' : 'Зарегистрироваться'}
+          </button>
         </form>
         <p className="auth-toggle">
           {isLogin ? 'Нет аккаунта? ' : 'Уже есть аккаунт? '}
