@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import './HomePage.css';
 
+export const teachersDirectory = {
+  ivanov: 'Иванов И.И.',
+  petrova: 'Петрова А.С.',
+  sidorov: 'Сидоров П.К.',
+  smirnova: 'Смирнова О.В.'
+};
+
 export function HomePage({ exams, user }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterSubject, setFilterSubject] = useState('');
@@ -8,7 +15,7 @@ export function HomePage({ exams, user }) {
   const [filterAuditorium, setFilterAuditorium] = useState('');
   const [filterProfessor, setFilterProfessor] = useState('');
 
-  // ВАЖНО: фильтруем по groups (массив групп у экзамена)
+
   const userExams = exams.filter((exam) =>
     Array.isArray(exam.groups)
       ? exam.groups.includes(user.group)
@@ -160,7 +167,7 @@ export function HomePage({ exams, user }) {
                   {exam.time}
                 </td>
                 <td>{exam.auditorium}</td>
-                <td>{exam.professor}</td>
+                <td>{teachersDirectory[exam.professor] || exam.professor}</td>
               </tr>
             ))}
             {allUpcomingExams.length === 0 && (

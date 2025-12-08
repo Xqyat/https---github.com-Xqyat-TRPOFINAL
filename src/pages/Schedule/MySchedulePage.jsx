@@ -2,10 +2,16 @@ import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import './MySchedulePage.css';
 
+export const teachersDirectory = {
+  ivanov: 'Иванов И.И.',
+  petrova: 'Петрова А.С.',
+  sidorov: 'Сидоров П.К.',
+  smirnova: 'Смирнова О.В.'
+};
+
 export function MySchedulePage({ exams, user }) {
   const [searchQuery, setSearchQuery] = useState('');
 
-  // ВАЖНО: фильтр по массиву groups
   const userExams = exams
     .filter(exam =>
       Array.isArray(exam.groups)
@@ -25,7 +31,7 @@ export function MySchedulePage({ exams, user }) {
         exam.subject,
         `${new Date(exam.date).toLocaleDateString('ru-RU')} ${exam.time}`,
         exam.auditorium,
-        exam.professor,
+        teachersDirectory[exam.professor] || exam.professor,
       ]),
     ];
 
@@ -84,7 +90,7 @@ export function MySchedulePage({ exams, user }) {
                   {new Date(exam.date).toLocaleDateString('ru-RU')} {exam.time}
                 </td>
                 <td>{exam.auditorium}</td>
-                <td>{exam.professor}</td>
+                <td>{teachersDirectory[exam.professor] || exam.professor}</td>
               </tr>
             ))}
             {userExams.length === 0 && (
